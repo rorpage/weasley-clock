@@ -12,6 +12,15 @@ redis = Redis(
 
 REDIS_KEY = "location"
 
+LOCATIONS = {
+    0: "Elsewhere",
+    1: "Home",
+    2: "Work",
+    3: "Church",
+    4: "Coffee shop",
+    5: "School",
+}
+
 
 def verify_token(_: str = Header(alias="x-api-token")):
     if _ != os.environ["API_TOKEN"]:
@@ -27,7 +36,8 @@ def get_value(_: str = Depends(verify_token)):
     result = redis.get(REDIS_KEY)
     if result is None:
         raise HTTPException(status_code=404, detail="No value cached")
-    return {"value": int(result)}
+    value = int(result)
+    return {"value": value, "location": LOCATIONS.get(value, "Elsewhere")}
 
 
 @app.post("/value")

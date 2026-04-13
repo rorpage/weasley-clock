@@ -16,10 +16,17 @@ AUTH = {"x-api-token": "test-token"}
 
 
 def test_get_value_returns_cached_integer():
+    redis.get.return_value = "1"
+    response = client.get("/value", headers=AUTH)
+    assert response.status_code == 200
+    assert response.json() == {"value": 1, "location": "Home"}
+
+
+def test_get_value_unknown_falls_back_to_elsewhere():
     redis.get.return_value = "42"
     response = client.get("/value", headers=AUTH)
     assert response.status_code == 200
-    assert response.json() == {"value": 42}
+    assert response.json() == {"value": 42, "location": "Elsewhere"}
 
 
 def test_get_value_not_found():
