@@ -46,12 +46,12 @@ INDEX_HTML = """<!DOCTYPE html>
     font-size: 0.9rem;
     line-height: 1.6;
     color: var(--green);
-    margin-bottom: 2.5rem;
+    margin-bottom: 4.5rem;
   }
   .clock {
     position: relative;
-    width: min(80vw, 420px);
-    height: min(80vw, 420px);
+    width: min(50vw, 340px);
+    height: min(50vw, 340px);
     margin: 0 auto;
     border-radius: 50%;
     background: var(--black);
@@ -59,19 +59,18 @@ INDEX_HTML = """<!DOCTYPE html>
   }
   .label {
     position: absolute;
-    width: 96px;
-    margin-left: -48px;
+    width: 88px;
+    margin-left: -44px;
     margin-top: -0.8em;
     text-align: center;
-    font-size: 0.5rem;
+    font-size: 0.55rem;
     line-height: 1.4;
     color: var(--green);
     opacity: 0.45;
-    transition: opacity 0.4s, text-shadow 0.4s;
+    transition: opacity 0.4s;
   }
   .label.active {
     opacity: 1;
-    text-shadow: 0 0 8px var(--green);
   }
   .hand {
     position: absolute;
@@ -113,7 +112,7 @@ INDEX_HTML = """<!DOCTYPE html>
     box-shadow: 0 0 8px var(--blue);
   }
   .status {
-    margin-top: 2.5rem;
+    margin-top: 4.5rem;
     font-size: 0.55rem;
     line-height: 1.6;
     color: var(--green);
@@ -143,7 +142,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
   LOCATIONS.forEach((name, i) => {
     const angle = i * STEP;
-    const radius = clock.clientWidth ? clock.clientWidth * 0.42 : 160;
+    const size = clock.offsetWidth || 300;
+    const radius = size / 2 + 46;
     const rad = (angle - 90) * (Math.PI / 180);
     const label = document.createElement("div");
     label.className = "label";
