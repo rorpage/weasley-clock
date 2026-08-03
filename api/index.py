@@ -165,13 +165,16 @@ INDEX_HTML = """<!DOCTYPE html>
   useImage("/static/face.jpg");
 
   let lastValue = null;
+  let highlightTimer = null;
+  const MOVE_MS = 1200; // matches the avatar's `transition: top` duration
 
   function setActive(value) {
-    rows.forEach((r, i) => r.classList.toggle("active", i === value));
+    rows.forEach((r) => r.classList.remove("active"));
+    clearTimeout(highlightTimer);
     const row = rows[value];
-    if (row) {
-      avatar.style.top = `${row.offsetTop + row.offsetHeight / 2}px`;
-    }
+    if (!row) return;
+    avatar.style.top = `${row.offsetTop + row.offsetHeight / 2}px`;
+    highlightTimer = setTimeout(() => row.classList.add("active"), MOVE_MS);
   }
   setActive(0);
 
