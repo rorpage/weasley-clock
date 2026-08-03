@@ -56,7 +56,6 @@ INDEX_HTML = """<!DOCTYPE html>
     border-radius: 50%;
     background: var(--black);
     border: 6px solid var(--blue);
-    box-shadow: 8px 8px 0 var(--blue);
   }
   .label {
     position: absolute;
@@ -102,7 +101,6 @@ INDEX_HTML = """<!DOCTYPE html>
     justify-content: center;
     font-size: 0.6rem;
     color: var(--green);
-    box-shadow: 3px 3px 0 var(--blue);
   }
   .hub {
     position: absolute;
