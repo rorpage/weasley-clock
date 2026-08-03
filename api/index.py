@@ -81,7 +81,6 @@ INDEX_HTML = """<!DOCTYPE html>
     width: 6px;
     height: 28%;
     background: var(--green);
-    box-shadow: 0 0 6px var(--green);
     transform-origin: 50% 100%;
     transform: translate(-50%, -100%) rotate(var(--angle, 0deg));
     transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
@@ -94,7 +93,7 @@ INDEX_HTML = """<!DOCTYPE html>
     transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
     width: 48px;
     height: 48px;
-    border: 4px solid var(--blue);
+    border: 6px solid var(--blue);
     background-color: var(--black);
     background-size: cover;
     background-position: center;
