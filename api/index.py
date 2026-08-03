@@ -1,9 +1,18 @@
 import os
+from pathlib import Path
+
 from fastapi import FastAPI, Depends, HTTPException, Header
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from upstash_redis import Redis
 
 app = FastAPI()
+
+BASE_DIR = Path(__file__).parent
+INDEX_HTML = (BASE_DIR / "templates" / "index.html").read_text()
+
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static", check_dir=False), name="static")
 
 redis = Redis(
     url=os.environ["UPSTASH_REDIS_REST_URL"],
@@ -31,8 +40,13 @@ class ValueBody(BaseModel):
     value: int
 
 
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return INDEX_HTML
+
+
 @app.get("/value")
-def get_value(_: str = Depends(verify_token)):
+def get_value():
     result = redis.get(REDIS_KEY)
     if result is None:
         raise HTTPException(status_code=404, detail="No value cached")

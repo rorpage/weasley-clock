@@ -2,22 +2,24 @@
 
 A FastAPI app that tracks a current location, inspired by the Weasley family clock from Harry Potter. An NFC tag at each location (home, work, etc.) triggers a phone automation that POSTs a value to this API, updating the clock. The current location is stored in Upstash Redis and deployed to Vercel.
 
+`GET /` serves a clock face page that polls `/value` every 10 seconds and animates a hand between locations.
+
 ## Endpoints
 
-All requests require an `x-api-token` header matching the `API_TOKEN` environment variable.
+Reading the current location is public. Writing a new location requires an `x-api-token` header matching the `API_TOKEN` environment variable — this is what the NFC/phone automation sends, so the token never has to be exposed to the browser page.
 
-| Method | Path     | Description                              |
-|--------|----------|------------------------------------------|
-| GET    | `/value` | Returns the cached integer               |
-| POST   | `/value` | Stores an integer, returns saved value   |
+| Method | Path     | Auth required | Description                              |
+|--------|----------|---------------|-------------------------------------------|
+| GET    | `/`      | No            | Clock face HTML page                       |
+| GET    | `/value` | No            | Returns the cached integer                |
+| POST   | `/value` | Yes           | Stores an integer, returns saved value    |
 
 ### GET /value
 
-Returns the integer currently stored in Redis.
+Returns the integer currently stored in Redis. No auth required, so the clock page can poll it directly from the browser.
 
 ```
-curl https://your-app.vercel.app/value \
-  -H "x-api-token: your-token"
+curl https://your-app.vercel.app/value
 ```
 
 **200 OK**
@@ -44,6 +46,12 @@ curl -X POST https://your-app.vercel.app/value \
 ```json
 { "value": 42 }
 ```
+
+## Clock face page
+
+`GET /` renders a static HTML page with a brass clock face. It fetches `/value` every 10 seconds and, when the value changes, animates the hand around to the new location.
+
+The hand's tip shows initials by default. To use an actual photo, drop an image at `api/static/face.jpg` — it's served at `/static/face.jpg` and the page will automatically pick it up instead of the initials placeholder.
 
 ## Environment Variables
 
