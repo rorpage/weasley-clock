@@ -4,7 +4,7 @@
 
 A "Weasley Clock" — tracks the user's current location (home, work, etc.) via NFC tag scans. Each NFC tag triggers a phone automation that POSTs a location value to this API. The current location integer is stored in Upstash Redis under the key `location`. Deployed to Vercel; all routes rewritten to `api/index.py` via `vercel.json`.
 
-`GET /` serves a clock-face HTML page (`api/templates/index.html`) that polls `GET /value` every 10s and animates a hand between locations. `GET /value` is intentionally unauthenticated (no `x-api-token` needed) so the browser page can poll it directly without embedding the secret client-side; only `POST /value` (used by the NFC automation) requires the token. Optional face photo lives at `api/static/face.jpg` (mounted at `/static`), falling back to an initials placeholder if absent.
+`GET /` serves a clock-face HTML page that polls `GET /value` every 10s and animates a hand between locations. The page markup is inlined as a string constant in `api/index.py` (not read from a template file) because Vercel's Python builder doesn't bundle non-`.py` files sitting next to the entrypoint unless told to — reading it from disk previously crashed the import and made every route 404. `GET /value` is intentionally unauthenticated (no `x-api-token` needed) so the browser page can poll it directly without embedding the secret client-side; only `POST /value` (used by the NFC automation) requires the token. Optional face photo lives at `api/static/face.jpg` (mounted at `/static`; `vercel.json` has `functions."api/index.py".includeFiles` set to `api/static/**` so it actually gets deployed), falling back to an initials placeholder if absent.
 
 ## Running locally
 

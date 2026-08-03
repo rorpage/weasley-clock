@@ -10,7 +10,194 @@ from upstash_redis import Redis
 app = FastAPI()
 
 BASE_DIR = Path(__file__).parent
-INDEX_HTML = (BASE_DIR / "templates" / "index.html").read_text()
+
+# Inlined (rather than read from a template file) so the page can never be
+# broken by a deployment that doesn't bundle non-.py files alongside this one.
+INDEX_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Where's Robbie?</title>
+<style>
+  :root {
+    --brass: #c9a227;
+    --brass-dark: #8a6d1a;
+    --face: #f5ecd7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 30%, #3a2418, #1a0f08 80%);
+    font-family: Georgia, 'Iowan Old Style', serif;
+    color: var(--face);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .clock-wrap { text-align: center; padding: 2rem 1rem; }
+  h1 {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    color: var(--brass);
+    margin-bottom: 1.5rem;
+  }
+  .clock {
+    position: relative;
+    width: min(80vw, 420px);
+    height: min(80vw, 420px);
+    margin: 0 auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #4a2f1c, #1c1108 70%);
+    border: 10px solid var(--brass);
+    box-shadow:
+      0 0 0 4px var(--brass-dark),
+      inset 0 0 30px rgba(0, 0, 0, 0.6),
+      0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+  .label {
+    position: absolute;
+    width: 110px;
+    margin-left: -55px;
+    margin-top: -0.6em;
+    text-align: center;
+    font-size: 0.85rem;
+    opacity: 0.55;
+    transition: opacity 0.4s, color 0.4s, font-weight 0.4s;
+  }
+  .label.active {
+    opacity: 1;
+    color: var(--brass);
+    font-weight: bold;
+  }
+  .hand {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 28%;
+    background: linear-gradient(var(--brass), var(--brass-dark));
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -100%) rotate(var(--angle, 0deg));
+    transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
+    border-radius: 4px;
+  }
+  .avatar {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%) rotate(calc(-1 * var(--angle, 0deg)));
+    transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 3px solid var(--brass);
+    background-color: var(--brass-dark);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--face);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+  .hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border-radius: 50%;
+    background: var(--brass);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  }
+  .status {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+  <div class="clock-wrap">
+    <h1>Where's Robbie?</h1>
+    <div class="clock" id="clock">
+      <div class="hand" id="hand">
+        <div class="avatar" id="avatar">RP</div>
+      </div>
+      <div class="hub"></div>
+    </div>
+    <div class="status" id="status">Loading&hellip;</div>
+  </div>
+
+<script>
+  const LOCATIONS = ["Elsewhere", "Home", "Work", "Church", "Coffee shop", "School"];
+  const STEP = 360 / LOCATIONS.length;
+  const clock = document.getElementById("clock");
+  const hand = document.getElementById("hand");
+  const avatar = document.getElementById("avatar");
+  const statusEl = document.getElementById("status");
+
+  LOCATIONS.forEach((name, i) => {
+    const angle = i * STEP;
+    const radius = clock.clientWidth ? clock.clientWidth * 0.42 : 160;
+    const rad = (angle - 90) * (Math.PI / 180);
+    const label = document.createElement("div");
+    label.className = "label";
+    label.dataset.value = i;
+    label.textContent = name;
+    label.style.left = `calc(50% + ${Math.cos(rad) * radius}px)`;
+    label.style.top = `calc(50% + ${Math.sin(rad) * radius}px)`;
+    clock.appendChild(label);
+  });
+
+  // If a real photo has been dropped at /static/face.jpg, use it in place
+  // of the initials placeholder. See README for how to add one.
+  const img = new Image();
+  img.onload = () => {
+    avatar.textContent = "";
+    avatar.style.backgroundImage = `url(${img.src})`;
+  };
+  img.src = "/static/face.jpg";
+
+  let lastValue = null;
+
+  function setActive(value) {
+    hand.style.setProperty("--angle", `${value * STEP}deg`);
+    document.querySelectorAll(".label").forEach((l) => {
+      l.classList.toggle("active", Number(l.dataset.value) === value);
+    });
+  }
+
+  async function poll() {
+    try {
+      const res = await fetch("/value");
+      if (res.status === 404) {
+        statusEl.textContent = "No location reported yet";
+        return;
+      }
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const data = await res.json();
+      if (data.value !== lastValue) {
+        lastValue = data.value;
+        setActive(data.value);
+      }
+      statusEl.textContent = `${data.location} · updated ${new Date().toLocaleTimeString()}`;
+    } catch (err) {
+      statusEl.textContent = "Unable to reach the clock";
+    }
+  }
+
+  poll();
+  setInterval(poll, 10000);
+</script>
+</body>
+</html>
+"""
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static", check_dir=False), name="static")
 
