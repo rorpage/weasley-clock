@@ -51,7 +51,7 @@ curl -X POST https://your-app.vercel.app/value \
 
 `GET /` renders a static HTML page with a brass clock face. It fetches `/value` every 10 seconds and, when the value changes, animates the hand around to the new location.
 
-The hand's tip shows initials by default. To use an actual photo, drop an image at `api/static/face.jpg` — it's served at `/static/face.jpg` and the page will automatically pick it up instead of the initials placeholder.
+The hand's tip shows a Gravatar photo by default (falling back to initials if that fails to load). To override it with a different photo, drop an image at `api/static/face.jpg` — it's served at `/static/face.jpg` and takes priority over the Gravatar image.
 
 ## Environment Variables
 

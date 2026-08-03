@@ -155,14 +155,22 @@ INDEX_HTML = """<!DOCTYPE html>
     clock.appendChild(label);
   });
 
-  // If a real photo has been dropped at /static/face.jpg, use it in place
-  // of the initials placeholder. See README for how to add one.
-  const img = new Image();
-  img.onload = () => {
-    avatar.textContent = "";
-    avatar.style.backgroundImage = `url(${img.src})`;
-  };
-  img.src = "/static/face.jpg";
+  // Photo priority: a local override at /static/face.jpg (see README), then
+  // Gravatar, then the initials placeholder if neither loads.
+  const GRAVATAR_URL = "https://www.gravatar.com/avatar/e79c8805cf236f3f4638f5c6e7725093?s=200&d=404";
+
+  function useImage(url) {
+    const img = new Image();
+    img.onload = () => {
+      avatar.textContent = "";
+      avatar.style.backgroundImage = `url(${url})`;
+    };
+    img.onerror = () => {
+      if (url !== GRAVATAR_URL) useImage(GRAVATAR_URL);
+    };
+    img.src = url;
+  }
+  useImage("/static/face.jpg");
 
   let lastValue = null;
 
