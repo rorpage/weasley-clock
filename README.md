@@ -67,7 +67,7 @@ The hand's tip shows initials by default. To use an actual photo, drop an image 
 
 1. Import the repository in Vercel.
 2. Add the three environment variables above in **Project Settings > Environment Variables**.
-3. Deploy — `vercel.json` routes all traffic to `api/index.py`.
+3. Deploy — Vercel's zero-config FastAPI support detects the `app` in `api/index.py` and routes all traffic to it directly (no rewrites needed).
 
 ### Local development
 
