@@ -39,56 +39,30 @@ INDEX_HTML = """<!DOCTYPE html>
     align-items: center;
     justify-content: center;
   }
-  .clock-wrap { text-align: center; padding: 2rem 1rem; }
+  .page { text-align: center; padding: 2rem 1rem; }
   h1 {
     letter-spacing: 0.05em;
     text-transform: uppercase;
     font-size: 0.9rem;
     line-height: 1.6;
     color: var(--green);
-    margin-bottom: 4.5rem;
+    margin-bottom: 2.5rem;
   }
-  .clock {
+  .board {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 22px;
+  }
+  .meter {
     position: relative;
-    width: min(50vw, 340px);
-    height: min(50vw, 340px);
-    margin: 0 auto;
-    border-radius: 50%;
-    background: var(--black);
-    border: 6px solid var(--blue);
-  }
-  .label {
-    position: absolute;
-    width: 88px;
-    margin-left: -44px;
-    margin-top: -0.8em;
-    text-align: center;
-    font-size: 0.55rem;
-    line-height: 1.4;
-    color: var(--green);
-    opacity: 0.45;
-    transition: opacity 0.4s;
-  }
-  .label.active {
-    opacity: 1;
-  }
-  .hand {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 6px;
-    height: 28%;
-    background: var(--green);
-    transform-origin: 50% 100%;
-    transform: translate(-50%, -100%) rotate(var(--angle, 0deg));
-    transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
+    width: 56px;
+    flex-shrink: 0;
   }
   .avatar {
     position: absolute;
-    top: -24px;
     left: 50%;
-    transform: translateX(-50%) rotate(calc(-1 * var(--angle, 0deg)));
-    transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
+    top: 0;
     width: 48px;
     height: 48px;
     border: 6px solid var(--blue);
@@ -100,19 +74,45 @@ INDEX_HTML = """<!DOCTYPE html>
     justify-content: center;
     font-size: 0.6rem;
     color: var(--green);
+    transform: translate(-50%, -50%);
+    transition: top 1.2s cubic-bezier(0.68, -0.4, 0.32, 1.4);
   }
-  .hub {
+  .avatar::after {
+    content: "";
     position: absolute;
     top: 50%;
-    left: 50%;
-    width: 14px;
-    height: 14px;
-    margin: -7px;
-    background: var(--blue);
-    box-shadow: 0 0 8px var(--blue);
+    right: -12px;
+    transform: translateY(-50%);
+    border-style: solid;
+    border-width: 8px 0 8px 12px;
+    border-color: transparent transparent transparent var(--blue);
+  }
+  .grid {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 6px solid var(--blue);
+    min-width: 160px;
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 3px solid var(--blue);
+    font-size: 0.55rem;
+    color: var(--green);
+    opacity: 0.4;
+    text-align: left;
+    transition: opacity 0.4s, background 0.4s, color 0.4s;
+  }
+  .cell:last-child { border-bottom: none; }
+  .cell.active {
+    opacity: 1;
+    background: var(--green);
+    color: var(--black);
   }
   .status {
-    margin-top: 4.5rem;
+    margin-top: 2.5rem;
     font-size: 0.55rem;
     line-height: 1.6;
     color: var(--green);
@@ -121,37 +121,30 @@ INDEX_HTML = """<!DOCTYPE html>
 </style>
 </head>
 <body>
-  <div class="clock-wrap">
+  <div class="page">
     <h1>Where's Robbie?</h1>
-    <div class="clock" id="clock">
-      <div class="hand" id="hand">
+    <div class="board">
+      <div class="meter">
         <div class="avatar" id="avatar">RP</div>
       </div>
-      <div class="hub"></div>
+      <div class="grid" id="grid"></div>
     </div>
     <div class="status" id="status">Loading&hellip;</div>
   </div>
 
 <script>
   const LOCATIONS = ["Elsewhere", "Home", "Work", "Church", "Coffee shop", "School"];
-  const STEP = 360 / LOCATIONS.length;
-  const clock = document.getElementById("clock");
-  const hand = document.getElementById("hand");
+  const grid = document.getElementById("grid");
   const avatar = document.getElementById("avatar");
   const statusEl = document.getElementById("status");
 
-  LOCATIONS.forEach((name, i) => {
-    const angle = i * STEP;
-    const size = clock.offsetWidth || 300;
-    const radius = size / 2 + 46;
-    const rad = (angle - 90) * (Math.PI / 180);
-    const label = document.createElement("div");
-    label.className = "label";
-    label.dataset.value = i;
-    label.textContent = name;
-    label.style.left = `calc(50% + ${Math.cos(rad) * radius}px)`;
-    label.style.top = `calc(50% + ${Math.sin(rad) * radius}px)`;
-    clock.appendChild(label);
+  const rows = LOCATIONS.map((name, i) => {
+    const row = document.createElement("div");
+    row.className = "cell";
+    row.dataset.value = i;
+    row.textContent = name;
+    grid.appendChild(row);
+    return row;
   });
 
   // Photo priority: a local override at /static/face.jpg (see README), then
@@ -174,11 +167,13 @@ INDEX_HTML = """<!DOCTYPE html>
   let lastValue = null;
 
   function setActive(value) {
-    hand.style.setProperty("--angle", `${value * STEP}deg`);
-    document.querySelectorAll(".label").forEach((l) => {
-      l.classList.toggle("active", Number(l.dataset.value) === value);
-    });
+    rows.forEach((r, i) => r.classList.toggle("active", i === value));
+    const row = rows[value];
+    if (row) {
+      avatar.style.top = `${row.offsetTop + row.offsetHeight / 2}px`;
+    }
   }
+  setActive(0);
 
   async function poll() {
     try {
