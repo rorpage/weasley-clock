@@ -19,30 +19,35 @@ INDEX_HTML = """<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Where's Robbie?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   :root {
-    --brass: #c9a227;
-    --brass-dark: #8a6d1a;
-    --face: #f5ecd7;
+    --blue: #45b1e8;
+    --green: #39ff14;
+    --black: #000000;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     min-height: 100%;
-    background: radial-gradient(circle at 50% 30%, #3a2418, #1a0f08 80%);
-    font-family: Georgia, 'Iowan Old Style', serif;
-    color: var(--face);
+    background: var(--black);
+    font-family: 'Press Start 2P', monospace;
+    color: var(--green);
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .clock-wrap { text-align: center; padding: 2rem 1rem; }
   h1 {
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    font-size: 1.1rem;
-    color: var(--brass);
-    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--green);
+    text-shadow: 0 0 6px var(--green);
+    margin-bottom: 2.5rem;
   }
   .clock {
     position: relative;
@@ -50,75 +55,73 @@ INDEX_HTML = """<!DOCTYPE html>
     height: min(80vw, 420px);
     margin: 0 auto;
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 45%, #4a2f1c, #1c1108 70%);
-    border: 10px solid var(--brass);
-    box-shadow:
-      0 0 0 4px var(--brass-dark),
-      inset 0 0 30px rgba(0, 0, 0, 0.6),
-      0 20px 60px rgba(0, 0, 0, 0.6);
+    background: var(--black);
+    border: 6px solid var(--blue);
+    box-shadow: 8px 8px 0 var(--blue);
   }
   .label {
     position: absolute;
-    width: 110px;
-    margin-left: -55px;
-    margin-top: -0.6em;
+    width: 96px;
+    margin-left: -48px;
+    margin-top: -0.8em;
     text-align: center;
-    font-size: 0.85rem;
-    opacity: 0.55;
-    transition: opacity 0.4s, color 0.4s, font-weight 0.4s;
+    font-size: 0.5rem;
+    line-height: 1.4;
+    color: var(--green);
+    opacity: 0.45;
+    transition: opacity 0.4s, text-shadow 0.4s;
   }
   .label.active {
     opacity: 1;
-    color: var(--brass);
-    font-weight: bold;
+    text-shadow: 0 0 8px var(--green);
   }
   .hand {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 4px;
+    width: 6px;
     height: 28%;
-    background: linear-gradient(var(--brass), var(--brass-dark));
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
     transform-origin: 50% 100%;
     transform: translate(-50%, -100%) rotate(var(--angle, 0deg));
     transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
-    border-radius: 4px;
   }
   .avatar {
     position: absolute;
-    top: -26px;
+    top: -24px;
     left: 50%;
     transform: translateX(-50%) rotate(calc(-1 * var(--angle, 0deg)));
     transition: transform 1.6s cubic-bezier(0.68, -0.4, 0.32, 1.4);
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 3px solid var(--brass);
-    background-color: var(--brass-dark);
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--blue);
+    background-color: var(--black);
     background-size: cover;
     background-position: center;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-    color: var(--face);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    font-size: 0.6rem;
+    color: var(--green);
+    box-shadow: 3px 3px 0 var(--blue);
   }
   .hub {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 18px;
-    height: 18px;
-    margin: -9px;
-    border-radius: 50%;
-    background: var(--brass);
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+    background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
   }
   .status {
-    margin-top: 1.5rem;
-    font-size: 0.8rem;
-    opacity: 0.6;
+    margin-top: 2.5rem;
+    font-size: 0.55rem;
+    line-height: 1.6;
+    color: var(--green);
+    opacity: 0.75;
   }
 </style>
 </head>
