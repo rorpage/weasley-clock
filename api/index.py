@@ -46,7 +46,6 @@ INDEX_HTML = """<!DOCTYPE html>
     font-size: 0.9rem;
     line-height: 1.6;
     color: var(--green);
-    text-shadow: 0 0 6px var(--green);
     margin-bottom: 2.5rem;
   }
   .clock {
